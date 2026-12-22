@@ -2,12 +2,6 @@
 분류: 조사 · 에이전트 운영 · 끝
 결론: 2025~2026년 실질 상금·리더보드는 보안·CRS·추론/커널 최적화에 집중돼 있으며, 29명 탑랭커의 91개 검증 GitHub 레포를 분석한 결과 승부를 가르는 핵심은 '거창한 모델 역할극'보다 **결정론적 검증 게이트, 턴/실패 신호 기반 모델 승격, 셸/도구 실패방식 교정, 실행 로그 기반 하네스 회귀 진화**다.
 
-> **오케스트레이션 실행 기록 (코디네이터=Neon, 결정론=Python+`gh api`, 수집·분석=외부 워커)**
-> - Stage 1·2: `research-squad fanout --tier fast` × 2 병렬 (AI모드 + yeop 멀티채널 + AIS)
-> - Stage 3: `multi-orch fanout` (`gpt-6.3-astra` × 3 병렬, `mon1`/`mui2`/`pil3`) → 29명 탑랭커·장인 JSON 추출
-> - Stage 4: 결정론 스크립트(`merge_rankers.py` + `collect_github.py` via `gh api`) → **28/28 계정·91/91 레포 100% 실존 검증, README 90건 저장** ([github-inventory.md](github-inventory.md))
-> - Stage 5: 결정론 번들링(`build_bundles.py`) → `astra` × 3 병렬 심층 기술 추출
-
 ---
 
 ## 1. AI 활용 바운티 1차 지형 (2025–2026)
