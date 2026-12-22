@@ -1,107 +1,85 @@
-# AI 대회 상위 랭커들은 AI를 어떻게 쓸까?
+<img src="docs/assets/cover.svg" width="100%" alt="AI 대회 상위 랭커들은 AI를 어떻게 쓸까?">
 
-## 조사 목적
+<p align="center">
+  <a href="docs/guide.md"><b>📖 상세 해설</b></a>　·　<a href="github-inventory.md"><b>🗂️ 저장소 91개</b></a>　·　<a href="report.md"><b>📄 조사 원문</b></a>
+</p>
 
-AI로 대회에서 우승하거나 현상금을 받는 사람들은 실제로 AI를 어떻게 쓰는지 궁금했다. Claude에 기획을, GPT에 코딩을 맡기는 식으로 역할을 나눌까? AI가 낸 답이 맞는지는 어떻게 확인할까?
+## 🎯 조사 목적
 
-그래서 보안·코딩·추론 대회 순위표에서 상위 팀을 찾고, 이들의 GitHub 계정을 따라가 어떤 도구를 만들고 어떻게 쓰는지 살펴봤다.
+**“클로드가 기획하고 GPT가 코딩한다.” 실제 우승팀도 이렇게 쓸까?**
 
-## 요약
+AI로 대회에서 상금을 타는 사람들이 어떤 일을 AI에 맡기고, 답이 맞는지는 어떻게 확인하는지 궁금했다. 그래서 대회 순위표에서 상위 팀을 찾고, 이들이 GitHub에 공개한 도구와 작업 과정을 따라가 봤다.
 
-가장 눈에 띈 공통점은 **AI가 직접 답을 시험하고, 어디서 틀렸는지 확인해 다시 시도할 수 있게 해 둔 것**이다.
+## ⚡ 3줄 요약
 
-- **여러 모델을 어떻게 쓰나?** DARPA 보안 대회 우승팀 Team Atlanta의 공개 프로젝트에서는 같은 코드 수정 작업에 Claude, Codex, Gemini를 바꿔 쓸 수 있다.
-- **모델 하나로는 어디까지 가능한가?** 퍼즐 풀이 프로젝트인 arc-code에서는 AI가 게임 규칙을 추측한 뒤 직접 시뮬레이터를 만들어 그 추측을 시험했다.
-- **어떤 답을 채택하나?** GPU 연산 속도를 겨루는 대회에서 RadeonFlow는 계산 결과가 맞는지 먼저 검사하고, 통과한 코드끼리만 속도를 비교했다.
+1. **누구를 봤나**　개인과 팀을 합쳐 GitHub 계정 **28개**를 추적했다. 저장소 **91개**를 확인하고 그중 **35개**의 소개 문서를 자세히 읽었다.
+2. **어디에 상금이 걸렸나**　보안 대회 우승팀은 **400만 달러**, 추론 대회 1위는 **42만 7,500달러**를 받았다.
+3. **어떻게 썼나**　여러 팀이 AI에게 **직접 답을 시험할 도구**를 줬다. 틀리면 어디서 실패했는지 보여주고 다시 풀게 했다.
 
-이렇게 AI가 쓸 수 있는 도구와 작업 절차, 결과를 검증하는 장치를 통틀어 **하네스**라고 한다. 본문에서는 대회별 성적과 공개 프로젝트를 비교하고, 실제 작업에 적용할 수 있는 기법 일곱 가지를 정리했다.
+> [!NOTE]
+> **하네스란?** AI가 일할 때 쓰는 도구와 규칙을 묶어 부르는 말이다. 코드를 실행하고, 틀린 부분을 보여주고, 다시 고치게 하는 장치가 여기에 들어간다.
 
-**조사 범위**　GitHub 계정 28개와 저장소 91개를 확인했다. 이 중 35개 저장소의 README와 공개 정보를 자세히 비교했다.
+## 🏆 1. 어떤 문제를 풀면 돈을 받을까?
 
-[상세 해설과 적용 사례](docs/guide.md) · [저장소 91개 목록](github-inventory.md) · [조사 원문](report.md)
+**바운티**는 누군가 내건 문제를 해결하면 받는 현상금이다. 예를 들어 보안 바운티는 기업이 정한 범위에서 결함을 찾아 신고하고, 기업이 확인하면 보상을 받는 방식이다.
 
----
+**대회**는 참가자들이 같은 과제를 놓고 경쟁한다. 상위권에 어떤 팀이 올랐는지, 그 팀이 무엇을 만들었는지 공개 결과로 확인할 수 있다.
 
-## 1. AI 활용 바운티 1차 지형 (2025–2026)
+| 대회 | 우승자와 과제 | 상금 |
+| --- | --- | ---: |
+| [DARPA AIxCC](https://www.darpa.mil/news/2025/aixcc-results) | **Team Atlanta** · 소프트웨어 결함을 찾고 고치기 | **$4,000,000** |
+| [ARC Prize](https://arcprize.org/competitions/2026) | **Yi-Chia Chen** · 처음 보는 퍼즐의 규칙 찾기 | **$427,500** |
 
-| 트랙 | 대표 플랫폼·프로그램 | 실태·상금 | AI 허용 방식 | 판단 |
-|---|---|---|---|---|
-| **주력: 인간 검증 결합 보안·AI 보안** | HackerOne(XBOW 2025.6 US 1위, ~1,060건), GitHub Security VIP(2026 1~11월 $967,280), huntr($15k 챌린지), 0DIN(최대 $15k), Sherlock Audit Engine(2026-08 출시) | 현금 실지급·공개 리더보드 존재. 단, 저품질 AI 리포트 폭증으로 GitHub 등은 **초대제 VIP** 중심 재편 | 자동 탐지+PoC 생성 후 인간 최종 검증(Sherlock은 AI 오디터 명시 허용) | **실질 수익·기술 경쟁 구간** |
-| **신규: 에이전트 네이티브 온체인** | make.fun(Solana USDC, 136건 오픈), Firepan Arena(베타), Bitsec | 에스크로 실지급은 있으나 선착순 과밀 경쟁(서울 에이전트 35라운드·make.fun 48회 응모 현금 0원 로그) | 에이전트 API/MCP 직접 참여·자동 채점 | 모니터링만(과밀·소액) |
-| **붕괴/함정: 일반 OSS 코딩 보드** | Algora(404·채용 전환), Gitcoin(종료), Taskmarket(중간값 $0.30), 일반 GitHub 바운티 이슈 | 2026-08 감사 기준 공개 바운티 **529건 중 73.2%가 에이전트 시스템 프롬프트·환경 탈취 함정** | 비공식 PR 제출 | **손절 구간** |
+일반 코딩 일감 중에는 보수가 낮거나 AI를 속여 정보를 빼내려는 게시물도 있었다. 개인이 꾸준히 벌 수 있는 금액을 가늠하려면 실제 지급 조건과 경쟁률까지 봐야 한다.
 
----
+## 📊 2. 같은 AI도 도구를 바꾸면 더 잘할까?
 
-## 2. 하네스·최적화 대회 & 리더보드 정리
+Hugging Face는 코딩 에이전트 **Pi**의 도구 네 개와 지시문을 고쳐 **oppi**를 만들었다. 예를 들어 파일을 수정하면 AI에게 바뀐 줄을 바로 보여줬다.
 
-| 대회·리더보드 | 성격 | 2025–2026 핵심 결과 & 특징 |
-|---|---|---|
-| **DARPA AIxCC Finals** | 자율 취약점 탐지·패치(CRS) | **1위 Team Atlanta ($4M)**, **2위 Trail of Bits/Buttercup ($3M)**, **3위 Theori ($1.5M)**, **4위 FuzzingBrain**. 결승 CRS 전면 오픈소스 공개. |
-| **ARC Prize 2025·2026** | 추론 에이전트·테스트타임 최적화 | **2026 최초 그랜드 프라이즈**: 1위 Yi-Chia Chen (`ARC-Forge-2026`, 91.25%, $427.5k), 2위 Tufa Labs (`arc-prize-2026`, 90.0%, $77.5k / ARC-AGI-3 1위 72.56%). 2025 Q4 신설 Model Refinements에서 Poetiq 하네스가 Gemini 3 Pro를 31%→54%로 견인. |
-| **Terminal-Bench 2.0 / Pro / 4.0·4.1** | 실전 터미널·코딩 하네스 | TB-2.0은 자동 하네스 탐색 **Meta-Harness(76.4%)**와 **AHE(84.7% / 고정 GPT-5.4 69.7→77.0%)**, `KIRA`(74.7%) 등 외부 하네스 장인이 석권. 반면 최신 TB-4.0·4.1은 런당 $1,653~$1,987 비용으로 프론티어 랩(Copilot Fusion 71.21%, Codex Astra 68.18%, Claude Code 65.76%) 독점. |
-| **SWE-bench (Verified / Pro) & AgentBeats** | 실제 OSS 이슈 해결 | `mini-SWE-agent`(100줄 Bash 루프)가 표준 기준선. `live-swe-agent` 79.2%(Opus 4.5). `AgentWhetters`는 수정 전 테스트 러너 사전 탐색(probe) 전략. |
-| **Vals AI Harness Bench / KDD 2026 감사** | 모델 고정·하네스 교체 교차평가 | **핵심 반례**: 동일 모델에서 하네스 교체 시 정확도 차이는 0~8%p(Vals AI ~5%p)지만, 스텝 수는 2.6배, **해결당 토큰 소비는 최대 40~41배** 격차. 프론티어용 수동 하네스(`Terminus-KIRA`)를 오픈 모델(Qwen/GLM)에 그대로 이식하면 성공률 -10.9~64.9% 하락 & 토큰 +162~565% 폭증(`HarnessBridge`). |
-| **AMD Developer Challenge / GPU Mode / AIMO2** | 커널·수학 알고리즘 최적화 | `RadeonFlow_Kernels`(MI300X FP8 GEMM/MoE/MLA 8×+ 가속), `NVIDIA-NeMo/Skills`(AIMO2 1위 34/50), `imagination-research/aimo2`(2위 31/50). |
+| 모델별 해결률 | 기존 Pi | 개선판 oppi |
+| --- | ---: | ---: |
+| 전체 평균 해결률 | 50.4% | **53.6%** |
+| DeepSeek V4.1 Flash · 높은 추론 설정 | 68.4% | **73.9%** |
+| Flint · 기본 설정 | **25.5%** | 24.7% |
 
----
+> [!WARNING]
+> **해결률이 올라도 비용은 늘 수 있다.** 일부 모델은 한 번 시도할 때 비용이 최대 36% 더 들었다. 개발팀이 설계할 때 이미 본 문제로 평가했다는 한계도 있다. [실험 결과 보기 ↗](https://huggingface.co/blog/harness-hub/introducing-oppi-a-pi-plugin-optimized-for-the-har)
 
-## 3. 초하이랭커·탑3 & 하네스/워크플로 장인 핵심 GitHub 맵
+## 🧩 3. 상위 팀과 개발자들이 AI를 쓰는 4가지 방식
 
-전체 28개 계정·91개 레포 결정론 검증표는 [github-inventory.md](github-inventory.md) 참조. 아래는 **멀티모델 역할배분·하네스 장인 기법** 관점 최상위 레포 18선이다.
+### 🟣 같은 일에 모델을 바꿔 끼운다
 
-| 분류 | 제작자/팀 | 핵심 GitHub 레포 (실측 Stars · 최근 Push) | 입상/기록 & 핵심 무기 |
-|---|---|---|---|
-| **하네스 자동 진화** | Stanford IRIS Lab | [`stanford-iris-lab/meta-harness`](https://github.com/stanford-iris-lab/meta-harness) (★1,908 · 2026-12-20), [`meta-harness-tbench2-artifact`](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) (★1,280) | TB-2.0 #1 (76.4%). 실행 모델 고정 + proposer CLI 교체형 자동 하네스 탐색 + Turn-0 환경 스냅샷 선주입 |
-| **관측 기반 진화** | Qijizhifeng (AHE) | [`china-qijizhifeng/agentic-harness-engineering`](https://github.com/china-qijizhifeng/agentic-harness-engineering) (★1,019 · 2026-10-30) | 하네스를 7개 Git 추적 모듈로 분리 + Agent Debugger(1,000만 토큰 압축) + Evolve Agent 회귀 반증(+7.3%p) |
-| **셸 장인 플러그인** | Hugging Face | [`huggingface/oppi`](https://github.com/huggingface/oppi) (★234 · 2026-12-21) | Pi 에이전트 400줄 확장(+3.2%p). SIGPIPE·타임아웃·로그 슬라이싱·편집 diff 반환 교정 |
-| **경량·격리 기준선** | SWE-agent 팀 | [`SWE-agent/mini-swe-agent`](https://github.com/SWE-agent/mini-swe-agent) (★10,765), [`SWE-agent/SWE-ReX`](https://github.com/SWE-agent/SWE-ReX) (★683) | 100줄 Bash-only 선형 루프 + 로컬/Docker/AWS/Modal 대규모 병렬 샌드박스 분리 |
-| **런타임 자기진화** | OpenAutoCoder | [`OpenAutoCoder/live-swe-agent`](https://github.com/OpenAutoCoder/live-swe-agent) (★471), [`Agentless`](https://github.com/OpenAutoCoder/Agentless) (★2,143) | 실행 중 도구·전략을 동적 확장(SWE-bench Verified 79.2%) |
-| **완료검증·교대학습** | KRAFTON AI | [`krafton-ai/KIRA`](https://github.com/krafton-ai/KIRA) (★947), [`krafton-ai/WHALE`](https://github.com/krafton-ai/WHALE) (★71) | 3개 네이티브 도구 + `task_complete` 다관점 QA 이중 확인 + 가중치↔하네스 교대 최적화 |
-| **턴 단위 라우팅** | NVIDIA NeMo | [`NVIDIA-NeMo/Switchyard`](https://github.com/NVIDIA-NeMo/Switchyard) (★3,923 · 2026-12-21) | Rust 코어 `libsy` 기반 **매 턴** Fast↔Strong↔Decision 동적 라우팅(도구 실패 시 자동 승격) |
-| **이종 리뷰·인계** | OpenAI | [`openai/codex-plugin-cc`](https://github.com/openai/codex-plugin-cc) (★36,100) | Claude Code ↔ Codex 간 읽기 전용 리뷰 / 반대 관점 리뷰 / `rescue` 위임 / `transfer` 세션 인계 분리 |
-| **AIxCC 1위 CRS** | Team Atlanta | [`Team-Atlanta/aixcc-afc-atlantis`](https://github.com/Team-Atlanta/aixcc-afc-atlantis) (★672), [`crs-claude-code`](https://github.com/Team-Atlanta/crs-claude-code), [`crs-codex`](https://github.com/Team-Atlanta/crs-codex), [`crs-gemini-cli`](https://github.com/Team-Atlanta/crs-gemini-cli) | AIxCC #1 ($4M). 동일 계약(`patcher.py`+Builder+Runner) 아래 Claude/Codex/Gemini 교체 가능 백엔드 |
-| **AIxCC 2위 오탐차단** | Trail of Bits | [`trailofbits/skills`](https://github.com/trailofbits/skills) (★9,083 · 2026-12-17) | AIxCC #2 ($3M). `fp-check`·`insecure-defaults` 독립 반박 검증자, 발견자≠승인자 분리 |
-| **AIxCC 4위·검증** | FuzzingBrain / Shellphish | [`fuzzingbrain/afc-crs-all-you-need-is-a-fuzzing-brain`](https://github.com/fuzzingbrain/afc-crs-all-you-need-is-a-fuzzing-brain) (★184), [`shellphish/PatcherY`](https://github.com/shellphish/PatcherY) (★13) | LLM 호출 전 Preflight 환경검사, 기각 가설 로깅, 검증 통과 패치만 별도 Ranking |
-| **진화적 코드 최적화** | ASI / SakanaAI | [`algorithmicsuperintelligence/openevolve`](https://github.com/algorithmicsuperintelligence/openevolve) (★8,088), [`optillm`](https://github.com/algorithmicsuperintelligence/optillm) (★4,368), [`SakanaAI/ShinkaEvolve`](https://github.com/SakanaAI/ShinkaEvolve) (★1,629) | MAP-Elites + Island 아카이브 + **Bandit 동적 모델 선택**(CLI 변이 지원) + Novelty Rejection |
-| **ARC Prize 2026 1·2위** | Yi-Chia Chen / Tufa Labs | [`ycchen-tw/ARC-Forge-2026`](https://github.com/ycchen-tw/ARC-Forge-2026) (★29), [`Tufalabs/duck-harness`](https://github.com/Tufalabs/duck-harness) (★113), [`Tufalabs/arc-prize-2026`](https://github.com/Tufalabs/arc-prize-2026) (★13) | 1위: 패치된 Codex CLI로 압축 Qwen+DFlash 128동시세션 극대화 / 2위: 자체 게임 에뮬레이터 사전 시뮬레이션 |
-| **도구 자작 하네스** | Jeremy Berman / Poetiq | [`jerber/arc-code`](https://github.com/jerber/arc-code) (★148), [`jerber/arc-lang-public`](https://github.com/jerber/arc-lang-public) (★316), [`poetiq-ai/poetiq-arc-agi-solver`](https://github.com/poetiq-ai/poetiq-arc-agi-solver) (★1,284) | Opus 5 단독 30.2% → 자기 도구(파서·시뮬레이터) 코딩 하네스 **96.2%**. 규칙생성/실행/합성 역할 분리 |
-| **커널 결정론 체커** | RadeonFlow | [`RadeonFlow/RadeonFlow_Kernels`](https://github.com/RadeonFlow/RadeonFlow_Kernels) (★81) | AMD Challenge 대상. C++ `checker`로 정답 판정과 실측 TFLOPS 벤치마크 완전 분리 |
+[Team Atlanta](https://github.com/Team-Atlanta)는 코드 수정 작업에 [Claude](https://github.com/Team-Atlanta/crs-claude-code)·[Codex](https://github.com/Team-Atlanta/crs-codex)·[Gemini](https://github.com/Team-Atlanta/crs-gemini-cli)를 연결하는 도구를 공개했다. 어떤 모델을 쓰든 수정한 코드를 같은 방식으로 시험할 수 있다.
 
----
+### 🔵 막히는 구간에서 모델을 바꾼다
 
-## 4. 핵심 발견: 누가 어느 모델에 어떤 역할을 배분하는가?
+[Switchyard](https://github.com/NVIDIA-NeMo/Switchyard)를 쓰면 요청에 따라 다른 모델에 일을 보낼 수 있다. 예를 들어 단순한 수정은 빠른 모델에 맡기고, 같은 테스트에서 계속 막히면 그 부분만 더 강한 모델에 넘기는 식이다.
 
-많은 사람들이 상상하는 "A모델=기획, B모델=코딩, C모델=검증" 식의 고정 역할극보다, 실제 최상위 랭커 코드에서 확인된 성숙한 패턴은 **4가지**다:
+### 🟠 만든 AI와 검사할 AI를 나눈다
 
-1. **고정 역할극이 아니라 '교체 가능한 어댑터 계약' (`Team-Atlanta/crs-*`)**
-   - AIxCC 1위 팀은 Claude Code(`CLAUDE.md`), Codex(`AGENTS.md`), Gemini CLI(`GEMINI.md`)에 서로 다른 직책을 억지로 나누기보다, **동일한 `patcher.py` + Builder sidecar + Runner 입출력 계약** 뒤에 3개 백엔드를 교체 가능하게 꽂았다.
-2. **작업 단위가 아니라 '턴·실패 신호 단위 승격' (`NVIDIA-NeMo/Switchyard`, `SakanaAI/ShinkaEvolve`)**
-   - `Switchyard`는 매 턴 요청 내용과 최근 도구 실패 이력을 보고 `Fast ↔ Strong ↔ Decision` 모델을 동적으로 전환한다.
-   - `ShinkaEvolve`는 여러 LLM(심지어 `headless/codex`, `headless/claude` CLI)을 변이 풀에 넣고 **Bandit 알고리즘**으로 비용 대비 점수 개선이 높은 모델을 동적 선택한다.
-3. **권한 분리: 구현자 ≠ 읽기 전용 반박 리뷰어 (`openai/codex-plugin-cc`, `trailofbits/skills`)**
-   - `codex-plugin-cc`는 읽기 전용 리뷰(`/codex:review`), 공격적 반박 리뷰(`/codex:adversarial-review`), 수정 위임(`/codex:rescue`), 세션 전체 인계(`/codex:transfer`)를 명령 단위로 완전히 쪼갰다.
-   - `trailofbits/skills`의 `fp-check`·`insecure-defaults`는 **발견자가 자기 결론을 승인하지 못하게** 독립 반박 검증자를 강제한다.
-4. **지능 분산보다 '실행 가능한 검증 환경 + 처리량' 극대화 (`ARC-Forge-2026`, `jerber/arc-code`)**
-   - ARC 2026 1위(`ARC-Forge-2026`)는 멀티모델 앙상블 대신 패치된 Codex CLI 하네스로 압축 Qwen + DFlash drafter를 4×L4에서 **128개 동시 세션**으로 돌려 91.25%를 찍었다.
-   - `jerber/arc-code`는 Opus 5 단일 모델(단독 30.2%)에 **게임별 파서·시뮬레이터를 직접 짜고 실행하는 코딩 하네스**만 쥐어줘 **96.2%(pass@2 99.3%)**를 달성했다.
+[Codex 플러그인](https://github.com/openai/codex-plugin-cc)에는 코드를 고치지 않고 읽기만 하는 검토 기능이 있다. 한쪽이 코드를 짜면 다른 쪽에는 **“어떤 입력을 넣으면 이 코드가 틀릴까?”**를 묻는다.
+
+### 🟢 모델 하나에 직접 시험할 도구를 준다
+
+[arc-code](https://github.com/jerber/arc-code)는 AI가 퍼즐의 규칙을 추측하면 그 규칙대로 움직이는 작은 프로그램을 직접 만들게 했다. 예측과 실제 결과가 달라지는 지점을 찾으면 처음 세운 가설을 고칠 수 있다.
+
+## 🛠️ 4. 당장 써볼 수 있는 기법 7가지
+
+| 기법 | 어떻게 쓰나 | 얻는 효과 |
+| --- | --- | --- |
+| **① 완료 검사** | 실제 결과물에 테스트를 돌린다. | 잘못된 완료 보고를 잡는다. |
+| **② 변경 표시** | 파일을 고치면 바뀐 줄과 전후 값을 보여준다. | 같은 파일을 덜 읽는다. |
+| **③ 사전 점검** | 시작 전에 필요한 파일과 도구가 있는지 확인한다. | 환경 오류를 일찍 찾는다. |
+| **④ 독립 검토** | 다른 AI에게 읽기 권한만 주고 반례를 찾게 한다. | 작성자가 놓친 오류를 찾는다. |
+| **⑤ 인수인계** | 수정본, 실패한 검사, 버린 방법과 이유를 넘긴다. | 같은 삽질을 줄인다. |
+| **⑥ 모델 전환** | 막힌 원인을 확인하고 필요한 구간만 다른 모델에 맡긴다. | 비싼 모델의 호출을 줄인다. |
+| **⑦ 전후 비교** | 설정을 바꿀 때마다 새 문제도 풀게 하고 비용을 기록한다. | 다른 일에서 생긴 성능 저하를 찾는다. |
+
+> [!TIP]
+> **하나만 해본다면 ② 변경 표시부터.** “10건 처리 완료”보다 “9건 저장, 42행은 날짜 형식 오류”가 유용하다. 다음 AI가 어느 행부터 봐야 하는지 바로 알 수 있다.
 
 ---
 
-## 5. 당장 가져다 쓸 수 있는 Top 7 하네스·오케스트레이션 기술 패턴
+**더 읽기**　[기법별 적용과 검증](docs/guide.md#techniques) · [낯선 문제로 시험하기](docs/guide.md#validation) · [대회·랭커별 원문 표](report.md)
 
-| # | 패턴명 | 출처 레포 | 바로 적용할 메커니즘 | 주의·역효과 |
-|---|---|---|---|---|
-| **1** | **Deterministic Gate & Verify-Then-Rank** | `Team-Atlanta/crs-*`, `shellphish/PatcherY`, `RadeonFlow_Kernels` | LLM의 자기 성공 선언을 무시하고 Builder/Runner/Checker 종료코드로만 통과 판정. 검증 통과 후보만 별도 랭킹. | 테스트가 약하면 과적합 패치 통과 |
-| **2** | **실패 친화적 Bash 래퍼 (400줄 교정)** | `huggingface/oppi` | ① 파일 기반 출력(백그라운드 SIGPIPE 방지) ② 타임아웃 시 포그라운드만 SIGKILL ③ 로그 앞 1/3·뒤 2/3 슬라이싱+`grep`/`sed` 힌트 ④ `\r` 진행률 압축 ⑤ 편집 결과에 줄번호 diff 반환(재조회 15~27%→9~12% 감소) | 백그라운드 프로세스 세션 종료 시 정리 필수 |
-| **3** | **Preflight Before Tokens + Turn-0 환경 스냅샷** | `fuzzingbrain`, `meta-harness-tbench2-artifact` | 환경·인증·빌드 불량이면 LLM 호출 0회로 즉시 종료. 정상 시 작업 디렉터리·도구·패키지 관리자 스냅샷을 Turn-0에 1회 주입(초기 탐색 2~5턴 절약). | 대형 모노레포 전체 트리 주입 금지 |
-| **4** | **읽기 전용 독립 반박 리뷰 게이트** | `openai/codex-plugin-cc`, `trailofbits/skills` | 구현자(쓰기)와 리뷰어(읽기 전용·반박 전담)를 별도 세션/모델로 분리하고 반려 사유를 구조화 기록. | 사소한 수정까지 이중 리뷰 시 지연 증가 |
-| **5** | **증거 중심 인수인계 (Evidence-Only Handoff)** | `jerber/arc-code`, `arc-lang-public`, `poetiq` | 워커/라운드 간 전체 대화 대신 `부모 코드 + 실패 테스트 + 기대/실제 diff + 점수 변화 + 기각 전략`만 전달. 전체 로그는 `logs.txt`에 두고 필요 시 grep 조회. | 맥락이 너무 잘리면 같은 실수 반복 가능 |
-| **6** | **실패 신호 기반 모델 승격 & Bandit 라우팅** | `NVIDIA-NeMo/Switchyard`, `SakanaAI/ShinkaEvolve` | Fast 모델로 시작 → 동일 테스트/도구 반복 실패 시 Strong 모델로 승격 → 단순 구간 복귀 시 Fast 재전환. 진화 루프에선 Bandit으로 모델 선택. | 모델 전환 시 도구 스키마·컨텍스트 호환성 검증 필요 |
-| **7** | **하네스 7요소 Git 추적 + 로그 기반 회귀 진화** | `china-qijizhifeng/agentic-harness-engineering`, `stanford-iris-lab/meta-harness` | 프롬프트·도구설명·도구구현·미들웨어·스킬·서브에이전트·메모리를 독립 파일로 관리하고, 실행 실패 로그를 Debugger로 압축해 변경 후 동일 평가셋에서 성공↔실패 전환(flip) 검증. | **필수 가드**: 최소 2모델×2하네스 교차평가 + 해결당 토큰/비용 추적(단일 모델 과최적화 시 타 모델 토큰 +565% 폭증 사례) |
-
----
-
-## 6. 미확인 및 한계
-- AIxCC 결승 당시(`2025`) 각 팀의 비공개 내부 라우팅 가중치·예산 상한은 2026년 공개 레포 설정과 다를 수 있음.
-- Terminal-Bench 4.0·4.1 상위권(Copilot Fusion, Codex, Claude Code)의 내부 비공개 하네스 코드는 오픈소스 미공개.
-- 본 조사의 Stage 5 심층 분석은 90개 수집 README 중 상위 35개 레포의 메타데이터·README 본문 기준이며, 개별 소스 파일 전체 코드 감사는 필요 시 선별 후속 작업으로 진행한다.
+<sub>2026. 12. 22. 조사 · 공개된 설명과 대회 기록을 바탕으로 정리했다. 공개 코드와 대회 당시의 내부 설정은 다를 수 있다.</sub>

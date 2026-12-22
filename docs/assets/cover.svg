@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="288" viewBox="0 0 1000 288" role="img" aria-labelledby="title">
+<title id="title">AI 대회 상위 랭커들은 AI를 어떻게 쓸까?</title>
+<defs>
+  <linearGradient id="night" x2="1" y2=".28"><stop stop-color="#0c152c"/><stop offset="1" stop-color="#1e2050"/></linearGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#999afa" opacity=".32"/></pattern>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe98a"/><stop offset="1" stop-color="#ffab40"/></linearGradient>
+</defs>
+<rect width="1000" height="288" rx="22" fill="url(#night)"/>
+<path d="M573 0H978Q1000 0 1000 22V266Q1000 288 978 288H573Z" fill="url(#dots)"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="21" font-weight="bold" letter-spacing="2">
+<rect x="43" y="39" width="10" height="20" rx="2" fill="#50e4be"/><rect x="59" y="39" width="10" height="20" rx="2" fill="#70b5ff"/><rect x="75" y="39" width="10" height="20" rx="2" fill="#c693ff"/>
+<text x="102" y="57" fill="#d1ddff">AI FIELD NOTES  /  2025–26</text>
+</g>
+<g font-family="Apple SD Gothic Neo,Malgun Gothic,Noto Sans KR,sans-serif" font-weight="800" font-size="60" letter-spacing="-2">
+<text x="39" y="142" fill="#f7faff">AI 대회 상위 랭커들은</text>
+<text x="39" y="223" fill="#65f2d0">AI를 어떻게 쓸까?</text>
+</g>
+<g stroke-width="5" fill="none" stroke-linecap="round">
+<path d="M627 60H661L726 125H761" stroke="#b395ff"/><path d="M603 144H756" stroke="#6dbaff"/><path d="M649 228H669L734 163H761" stroke="#58ebbd"/>
+<g fill="#171e41"><circle cx="627" cy="60" r="9" stroke="#b395ff"/><circle cx="603" cy="144" r="9" stroke="#6dbaff"/><circle cx="649" cy="228" r="9" stroke="#58ebbd"/></g>
+</g>
+<g transform="translate(843 141)">
+<circle r="108" fill="#121934" stroke="#454b81" stroke-width="2"/>
+<circle r="95" fill="none" stroke="#7175bb" stroke-width="2" stroke-dasharray="2 10"/>
+<path d="M-40 -39H-66Q-66 5 -30 7M40 -39H66Q66 5 30 7" fill="none" stroke="#ffba51" stroke-width="10" stroke-linejoin="round"/>
+<path d="M-8 9H8V40L26 48V56H-26V48L-8 40Z" fill="#ffb543"/>
+<path d="M-45 -55H45V-21Q45 23 0 25Q-45 23 -45 -21Z" fill="url(#gold)"/>
+<path d="M0 -38L6 -25L21 -23L10 -13L13 2L0 -5L-13 2L-10 -13L-21 -23L-6 -25Z" fill="#392754"/>
+<rect x="-51" y="-60" width="102" height="10" rx="4" fill="#fff1ad"/>
+<rect x="-36" y="53" width="72" height="12" rx="4" fill="#ffdc75"/>
+</g>
+<path d="M940 31L944 45L958 49L944 53L940 67L936 53L922 49L936 45Z" fill="#7cf2cc"/>
+<path d="M925 214L928 224L938 227L928 230L925 240L922 230L912 227L922 224Z" fill="#c9a4ff"/>
+</svg>
