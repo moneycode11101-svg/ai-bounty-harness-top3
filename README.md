@@ -1,45 +1,100 @@
-# AI 대회 상위 랭커들은 AI를 어떻게 쓸까?
+# AI 대회 상위 랭커의 하네스 설계 전략
 
-**조사 목적**　AI 대회나 버그 바운티에서 실제로 돈을 번 고수들은 AI를 어떻게 세팅해서 굴리는지 궁금했다. 그래서 대회 순위표에서 상위 랭커를 찾고, 이들이 공개한 GitHub 저장소를 따라가 봤다.
+**2025–2026 AI 바운티 · 추론 · 코딩 에이전트 경쟁 분석**  
+조사 기준 2026.12.22 · [조사 원문](report.md) · [GitHub 인벤토리](github-inventory.md)
 
-## 3줄 요약
+> **좋은 모델을 여러 개 쓰는 것보다, 실패를 감지하고 검증을 통과할 때까지 효율적으로 다시 시도하는 구조가 중요하다.**  
+> 상위 랭커들의 공개 프로젝트를 바탕으로 어디에 경쟁 기회가 있는지, 어떤 설계 패턴을 가져올 수 있는지 정리했다.
 
-1. **조사한 것**　개인과 팀을 합쳐 GitHub 계정 28개, 저장소 91개를 확인했다. 그중 35개의 README를 자세히 뜯어봤다.
-2. **판세**　일반 코딩 일감은 보수가 낮거나 함정인 경우가 있었다. 큰 상금은 보안 취약점 찾기와 AI 추론 대회에 걸려 있었다.
-3. **핵심 결론**　고수들이 공을 들인 건 **AI가 직접 코드를 돌려보고, 틀린 이유를 찾아 다시 풀 수 있게 만드는 것**이었다.
+| 검증 계정 | 수집 저장소 | 심층 검토 | 적용 패턴 |
+| :---: | :---: | :---: | :---: |
+| **28개** | **91개** | **35개** | **7가지** |
 
-여기서 **하네스(Harness)** 란 AI한테 일을 시킬 때 쓰는 도구와 규칙을 한데 묶은 ‘작업 틀’이다.
+*심층 검토는 저장소 메타데이터 및 README 중심. 아래 수치와 순위는 조사 원문 기준이다.*
 
-## 1. AI로 현상금 따는 판의 현실
+## 01 · 어디에 기회가 있는가
 
-- **일반 코딩 바운티**　[조사 원문](report.md)에 따르면 Taskmarket의 일감 보수는 중간값이 건당 30센트였다. 별도로 조사한 공개 바운티 529건 중 73.2%는 AI를 속여 내부 정보를 빼내려는 함정으로 분류됐다.
-- **보안 바운티와 해킹 대회**　HackerOne이나 GitHub에서는 보안 취약점을 찾아 신고하고 검증을 거쳐 현상금을 받는다. [DARPA 해킹 대회](https://www.darpa.mil/news/2025/aixcc-results)에서는 Team Atlanta가 우승 상금 **400만 달러**를 받았다.
-- **AI 추론 대회**　처음 보는 퍼즐의 규칙을 찾아내는 [ARC Prize 2026](https://arcprize.org/competitions/2026)에서 ARC-AGI-2 부문 1위는 **42만 7,500달러**를 받았다.
-
-## 2. 하네스에 대한 불편한 진실
-
-- 같은 AI 모델에 작업 틀만 바꾼다고 정답률이 마법처럼 오르진 않는다. 원문에 인용된 비교에서 정답률 차이는 0~8%p였다. 그런데 **문제 하나를 해결하는 데 쓴 토큰은 최대 40배 넘게** 차이 났다.
-- 비싼 최신 모델에 맞춰 짠 복잡한 틀을 공개 모델에 그대로 씌웠더니 성공률은 떨어지고 토큰은 6배 넘게 쓴 사례도 있었다.
-
-## 3. 고수들이 AI 모델을 굴리는 법 4가지
-
-흔히 생각하는 ‘클로드는 기획자, GPT는 개발자’ 같은 역할 분담 말고도 이런 방법을 쓴다.
-
-- **부품처럼 갈아끼우기**　[Team Atlanta](https://github.com/Team-Atlanta)는 Claude·Codex·Gemini를 같은 규격으로 연결해 코드 수정 작업에 바꿔 쓸 수 있게 했다.
-- **막힐 때만 비싼 모델 호출하기**　처음부터 최고급 모델을 쓰지 않고, 도구 실행이 자꾸 실패하거나 같은 에러가 반복될 때 상위 모델로 넘긴다. [Switchyard](https://github.com/NVIDIA-NeMo/Switchyard)
-- **짜는 놈과 검사하는 놈 분리하기**　코드를 짠 AI가 자기 코드를 검토하면 자기 실수를 놓칠 수 있다. 아예 파일 수정 권한이 없는 ‘딴지 걸기 전담 AI’를 따로 둔다. [codex-plugin-cc](https://github.com/openai/codex-plugin-cc)
-- **직접 돌려볼 환경부터 만들어주기**　[arc-code](https://github.com/jerber/arc-code)는 모델 하나에 퍼즐 규칙을 시험할 프로그램을 직접 짜서 돌리게 했다. 이 프로젝트가 보고한 정답률은 **30.2% → 96.2%**, 두 번까지 시도하면 99.3%였다.
-
-## 당장 베껴 쓸 수 있는 기술 7가지
-
-| 원문 표현 | 사람 말로 풀면 | 왜 쓰나? |
+| 경쟁 영역 | 조사에서 확인한 사례 | 판단 |
 | --- | --- | --- |
-| ① Deterministic Gate | AI가 “다 했어요!”라고 해도 **실제 테스트를 통과한 것만** 인정하기 | 틀린 결과를 완료 처리하는 사고 방지 |
-| ② [실패 친화적 Bash 래퍼](https://github.com/huggingface/oppi) | 긴 에러 로그는 앞 1/3과 뒤 2/3 위주로 보여주고, 파일을 고치면 바뀐 줄 번호까지 알려주기 | 같은 파일을 다시 여는 헛수고 줄이기 |
-| ③ [Preflight + Turn-0 스냅샷](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) | 시작 전에 환경부터 점검하고, 정상이면 폴더와 도구 목록을 미리 쥐여주기 | 고장 난 환경에 돈 쓰거나 초반에 헤매는 일 줄이기 |
-| ④ [읽기 전용 반박 리뷰](https://github.com/openai/codex-plugin-cc) | 파일을 고칠 권한 없이 틀린 주장과 오판만 잡아내는 AI 따로 두기 | 만든 쪽이 놓친 실수 찾기 |
-| ⑤ [증거 중심 인수인계](https://github.com/jerber/arc-code) | 다음 AI에게 기존 코드, 실패한 테스트, 바뀐 점, 앞선 방법을 버린 이유만 넘기기 | 같은 실패를 반복하지 않게 하기 |
-| ⑥ [실패 신호 기반 승격 & Bandit](https://github.com/SakanaAI/ShinkaEvolve) | 막힐 때만 상위 모델로 넘기거나, 성적이 잘 나오는 모델에 일감 몰아주기 | 비싼 모델을 필요한 곳에만 쓰기 |
-| ⑦ [하네스 Git 추적 + 교차평가](https://github.com/stanford-iris-lab/meta-harness) | 프롬프트와 도구 설정도 코드처럼 버전별로 저장하고, 고칠 때마다 문제 하나를 푸는 데 든 비용까지 비교하기 | 감으로 고쳤다가 돈만 더 쓰는 일 막기 |
+| 보안·AI 보안 | HackerOne, GitHub Security VIP, huntr, 0DIN | **우선 탐색** — 허용 범위와 보상 조건 확인 필수 |
+| 추론·하네스·커널 최적화 | ARC Prize, Terminal-Bench, SWE-bench, AMD Challenge | **기술 경쟁** — 객관적 평가·재현 가능한 성능 개선 |
+| 에이전트 네이티브 바운티 | make.fun, Firepan Arena | 관찰 — 소액·선착순 과밀 경쟁 |
+| 일반 OSS 코딩 바운티 | Taskmarket 등 | 후순위 — 낮은 보수, 악성 일감 위험 |
 
-[조사 원문](report.md) · [GitHub 저장소 91개](github-inventory.md) · [상세 해설](docs/guide.md)
+원문이 인용한 공개 바운티 조사에서는 529건 중 73.2%가 탈취 유도성 일감으로 분류됐다. 이 비율은 해당 표본에 한정되며, 대회 상금 역시 개인의 기대 수익을 의미하지 않는다.
+
+## 02 · 누가 어떤 성과를 냈는가
+
+| 대회 / 평가 | 대표 성과 | 참고할 공개 프로젝트 |
+| --- | --- | --- |
+| **DARPA AIxCC 2025** | 1위 Team Atlanta $4M · 2위 Trail of Bits $3M · 3위 Theori $1.5M | [Atlanta CRS](https://github.com/Team-Atlanta/aixcc-afc-atlantis) · [Buttercup](https://github.com/trailofbits) · [Theori](https://github.com/theori-io) |
+| **ARC Prize 2026** | 1위 Yi-Chia Chen 91.25% · 2위 Tufa Labs 90.0% | [ARC-Forge](https://github.com/ycchen-tw/ARC-Forge-2026) · [Tufa](https://github.com/Tufalabs/arc-prize-2026) |
+| **Terminal-Bench 2.0** | Meta-Harness 76.4% · AHE 84.7% 보고 | [Meta-Harness](https://github.com/stanford-iris-lab/meta-harness) · [AHE](https://github.com/china-qijizhifeng/agentic-harness-engineering) |
+| **SWE-bench Verified** | live-swe-agent 79.2% 보고 | [live-swe-agent](https://github.com/OpenAutoCoder/live-swe-agent) · [mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) |
+| **AMD Developer Challenge** | RadeonFlow 커널 최적화 사례 | [RadeonFlow Kernels](https://github.com/RadeonFlow/RadeonFlow_Kernels) |
+
+*대회 순위와 프로젝트 자체 보고 성능을 구분했다. 모델·평가셋·예산이 다른 결과는 직접 비교할 수 없다.*
+
+## 03 · 상위 팀에서 반복되는 설계 4가지
+
+| 설계 원칙 | 실제 구현 아이디어 | 참고 코드 |
+| --- | --- | --- |
+| **모델은 교체 가능한 부품** | 동일한 입력·출력·검증 계약 뒤에 Claude, Codex, Gemini 등을 연결 | [Atlanta CRS 백엔드](https://github.com/Team-Atlanta/crs-codex) |
+| **실패 신호에 따라 승격** | 고정 역할 분담 대신 반복 실패·추론 난이도에 따라 Fast → Strong 전환 | [Switchyard](https://github.com/NVIDIA-NeMo/Switchyard) · [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve) |
+| **구현과 승인 권한 분리** | 작성 모델은 수정하고, 읽기 전용 리뷰어는 반례와 미충족 조건을 확인 | [Codex 플러그인](https://github.com/openai/codex-plugin-cc) · [Trail of Bits Skills](https://github.com/trailofbits/skills) |
+| **직접 실행하는 검증 환경** | 파서·시뮬레이터·테스트를 통해 답을 추측하지 않고 확인 | [arc-code](https://github.com/jerber/arc-code) · [ARC-Forge](https://github.com/ycchen-tw/ARC-Forge-2026) |
+
+## 04 · 가져다 쓸 하네스 구조
+
+```mermaid
+flowchart TD
+    A["Preflight · 환경 점검"] --> B{"환경 정상?"}
+    B -->|아니오| X["원인 기록 · 중단"]
+    B -->|예| C["Fast · 작업 실행"]
+    C --> D{"실제 테스트 통과?"}
+    D -->|예| E["독립 검토 · 반례 확인"]
+    E --> F{"검토 통과?"}
+    F -->|예| G["검증된 결과 · 비용 기록"]
+    D -->|아니오| H["실패 증거 · 원인 분류"]
+    F -->|아니오| H
+    H --> I{"재시도 예산 남음?"}
+    I -->|아니오| X
+    I -->|예| J["도구 교정 또는 모델 승격"]
+    J --> C
+    G --> K["실행 로그 · 회귀평가"]
+```
+
+*원문에서 추출한 패턴을 조합한 제안 구조이며, 특정 우승팀의 전체 아키텍처를 재현한 것은 아니다.*
+
+## 05 · 바로 적용할 기술 7가지
+
+| # | 기술 | 구현 방법 / 검증 기준 | 참고 저장소 |
+| ---: | --- | --- | --- |
+| 1 | **결정론적 검증 게이트** | 실제 테스트·빌드·체커를 통과한 결과만 완료 처리. 실패 후보는 랭킹에서 제외 | [PatcherY](https://github.com/shellphish/PatcherY) · [RadeonFlow](https://github.com/RadeonFlow/RadeonFlow_Kernels) |
+| 2 | **실패 친화적 도구 응답** | 타임아웃·종료코드·핵심 로그·편집 diff 반환. 중복 조회 횟수 측정 | [oppi](https://github.com/huggingface/oppi) |
+| 3 | **Preflight + Turn-0 스냅샷** | 모델 호출 전에 환경·입력 점검. 정상일 때만 필요한 도구·경로 정보 주입 | [Meta-Harness Artifact](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) |
+| 4 | **독립 반박 리뷰** | 작성자와 승인자 권한 분리. 중요한 변경의 반려 근거 기록 | [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) |
+| 5 | **증거 중심 인계** | 전체 대화 대신 현재 산출물·실패 테스트·기대/실제값·기각 전략 전달 | [arc-code](https://github.com/jerber/arc-code) · [Poetiq](https://github.com/poetiq-ai/poetiq-arc-agi-solver) |
+| 6 | **동적 모델 라우팅** | 반복 실패 시 상위 모델 승격, 단순 구간 복귀 시 비용 절감. 재시도 상한 설정 | [Switchyard](https://github.com/NVIDIA-NeMo/Switchyard) |
+| 7 | **로그 기반 하네스 진화** | 프롬프트·도구·미들웨어·스킬·서브에이전트·메모리 등을 Git으로 추적하고 회귀평가 | [AHE](https://github.com/china-qijizhifeng/agentic-harness-engineering) · [Meta-Harness](https://github.com/stanford-iris-lab/meta-harness) |
+
+## 06 · 성능보다 먼저 확인할 것
+
+| **0–8%p** | **최대 40–41배** | **최소 2×2** |
+| :---: | :---: | :---: |
+| 동일 모델의 하네스 교체 시 보고된 정확도 격차 | 성공 1건당 토큰 소비 격차 | 권장 모델 × 하네스 교차평가 |
+
+하네스 변경이 정답률을 높이더라도 비용이 더 크게 증가하거나 다른 모델에서 성능이 떨어질 수 있다. 따라서 **성공률 · 성공당 비용 · 실행 시간 · 회귀 실패**를 함께 측정해야 한다.
+
+**실무 적용 순서 (제안)**
+
+1. **기준선:** 기존 하네스에서 동일 과제의 성공률·토큰·시간을 기록한다.
+2. **신뢰성:** Preflight, 테스트 게이트, 도구 응답부터 교정한다.
+3. **효율:** 실패 증거 인계와 모델 승격을 추가하고 성공당 비용을 비교한다.
+4. **일반화:** 다른 모델과 미사용 평가셋에서 회귀 여부를 확인한 후 채택한다.
+
+---
+
+**조사 범위와 한계** — 28개 계정·91개 저장소의 존재 확인은 원조사 기록 기준이며, 35개 프로젝트의 심층 검토는 주로 README·메타데이터에 기반한다. 개별 소스 전체 감사, 비공개 우승팀 설정 및 최신 상용 하네스 내부 구현은 확인 범위 밖이다. 위 설계 제안은 개별 환경에서 별도 검증이 필요하다.
+
+[전체 조사 보고서](report.md) · [91개 GitHub 저장소](github-inventory.md) · [상세 기술 해설](docs/guide.md)
