@@ -10,12 +10,6 @@
 
 **목차** · [1. AI 바운티 지형](#market) · [2. 대회·리더보드](#leaderboards) · [3. 핵심 GitHub 맵](#repositories) · [4. 모델 역할배분](#model-routing) · [5. 실전 기술 7가지](#patterns) · [6. 조사 한계](#limitations)
 
-> **오케스트레이션 실행 기록 (코디네이터=Neon, 결정론=Python+`gh api`, 수집·분석=외부 워커)**
-> - Stage 1·2: `research-squad fanout --tier fast` × 2 병렬 (AI모드 + yeop 멀티채널 + AIS)
-> - Stage 3: `multi-orch fanout` (`gpt-6.3-astra` × 3 병렬, `mon1`/`mui2`/`pil3`) → 29명 탑랭커·장인 JSON 추출
-> - Stage 4: 결정론 스크립트(`merge_rankers.py` + `collect_github.py` via `gh api`) → **28/28 계정·91/91 레포 100% 실존 검증, README 90건 저장** ([github-inventory.md](github-inventory.md))
-> - Stage 5: 결정론 번들링(`build_bundles.py`) → `astra` × 3 병렬 심층 기술 추출
-
 ---
 
 <a name="market"></a>
