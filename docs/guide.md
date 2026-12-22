@@ -1,4 +1,4 @@
-[← 요약](../README.md)　·　[조사 원문](../report.md)　·　[저장소 목록](../github-inventory.md)
+[← 보고서](../README.md)　·　[조사 원문](../report.md)　·　[저장소 목록](../github-inventory.md)
 
 # AI 에이전트의 작업 방식을 고르는 법
 
@@ -83,4 +83,4 @@
 
 ---
 
-[요약으로 돌아가기](../README.md)　·　[원문에서 수치와 조사 한계 확인하기](../report.md)　·　[조사한 91개 저장소 찾아보기](../github-inventory.md)
+[보고서로 돌아가기](../README.md)　·　[원문에서 수치와 조사 한계 확인하기](../report.md)　·　[조사한 91개 저장소 찾아보기](../github-inventory.md)

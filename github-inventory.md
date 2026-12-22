@@ -1,4 +1,4 @@
-[← 요약](README.md)　·　[상세 분석](docs/guide.md)　·　[조사 원문](report.md)
+[← 보고서](README.md)　·　[상세 분석](docs/guide.md)　·　[조사 원문](report.md)
 
 # 조사에 포함된 GitHub 저장소 91개
 
